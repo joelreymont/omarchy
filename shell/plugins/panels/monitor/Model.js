@@ -343,6 +343,23 @@ function pixelDensity(width, height, physicalWidth, physicalHeight) {
   return ppi >= 50 && ppi <= 600 ? ppi : 0
 }
 
+// The display the panel shows: the one picked in it, else the one under the
+// bar it opened from, else the focused one, else the first. Each monitor's bar
+// has its own copy of the panel, and clicking its icon on a monitor that isn't
+// focused opens that monitor's copy, so the focused display is the wrong place
+// to start. A hotkey opens the focused monitor's copy, so it starts there.
+function shownDisplay(segments, selectedName, screenName) {
+  var own = null
+  var focused = null
+  for (var i = 0; i < segments.length; i++) {
+    var segment = segments[i]
+    if (selectedName && segment.name === selectedName) return segment
+    if (!own && screenName && segment.name === screenName) own = segment
+    if (!focused && segment.focused) focused = segment
+  }
+  return own || focused || (segments.length > 0 ? segments[0] : null)
+}
+
 function parseDisplays(raw) {
   var displays = []
   try {
@@ -381,6 +398,7 @@ if (typeof module !== "undefined") {
     placeDisplay: placeDisplay,
     sameLayout: sameLayout,
     displaySpecs: displaySpecs,
+    shownDisplay: shownDisplay,
     parseDisplays: parseDisplays
   }
 }

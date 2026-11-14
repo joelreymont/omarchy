@@ -34,7 +34,8 @@ Panel {
   property string displaysJson: ""
   property var displays: []
 
-  // The display the panel is showing. Each open starts on the focused one.
+  // The display the panel is showing. Each open starts on the one under the
+  // bar it opened from.
   property string selectedName: ""
 
   // Carry sub-notch touchpad deltas between wheel events.
@@ -94,15 +95,7 @@ Panel {
     return list
   }
 
-  // The shown display: the one picked, else the focused one, else the first.
-  readonly property var current: {
-    var fallback = null
-    for (var i = 0; i < segments.length; i++) {
-      if (segments[i].name === selectedName) return segments[i]
-      if (segments[i].focused && !fallback) fallback = segments[i]
-    }
-    return fallback || (segments.length > 0 ? segments[0] : null)
-  }
+  readonly property var current: Model.shownDisplay(segments, selectedName, panel.screen ? panel.screen.name : "")
   readonly property int currentIndex: segments.indexOf(current)
   readonly property int currentBrightness: current ? brightnessOf(current.name) : -1
 

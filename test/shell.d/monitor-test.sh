@@ -160,4 +160,10 @@ assertDeepEqual(
 )
 
 assertDeepEqual(monitor.parseDisplays('{'), { displays: [], enabledDisplayCount: 0 }, 'monitor handles invalid display JSON')
+
+assertEqual(
+  monitor.shownDisplay([{ name: 'eDP-1', focused: true }, { name: 'HDMI-A-1', focused: false }], '', 'HDMI-A-1').name,
+  'HDMI-A-1',
+  'monitor panel starts on the display under its own bar, not the focused one'
+)
 JS
